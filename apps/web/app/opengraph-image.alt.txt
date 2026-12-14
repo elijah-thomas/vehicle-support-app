@@ -1,0 +1,1 @@
+Vehicle Support: a customer vehicle with its status, telematics and case history beside the AI assistant
