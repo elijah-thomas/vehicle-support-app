@@ -93,13 +93,14 @@ function textsOf(message: EveMessage): string[] {
   return message.parts.flatMap((part) => (part.type === "text" ? [part.text] : []));
 }
 
-// Tokens, not cost: Eve doesn't report the list price (D22). Shown once the turn is complete.
+// Tokens only: Eve doesn't report the list price (D22), and it names the model asked for, which is
+// wrong when AI Gateway falls back to Gemini (D15). Shown once the turn is complete.
 function detailsOf(view: ReturnType<typeof useEveAgent>["view"], message: EveMessage): AnswerDetails | undefined {
   const { turnId, status } = message.metadata ?? {};
   if (message.role !== "assistant" || !turnId || status !== "complete") return undefined;
   const used = runs(view, { turnId }).filter((run) => run.usage);
   return {
-    model: used.at(-1)?.modelId ?? null,
+    model: null,
     tokens: used.reduce((sum, run) => sum + (run.usage?.inputTokens ?? 0) + (run.usage?.outputTokens ?? 0), 0),
   };
 }

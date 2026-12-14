@@ -1,5 +1,5 @@
 // What ran an answer, shown in small text under it (D29). Anything unknown is left out: Eve
-// reports tokens but no list price (D22), and a stopped answer reports nothing.
+// reports only tokens (D22), and a stopped answer reports nothing.
 export type AnswerDetails = {
   model: string | null;
   firstWordMs?: number;

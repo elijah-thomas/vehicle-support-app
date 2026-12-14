@@ -7,8 +7,8 @@ test("shows the model, the wait and the cost", () => {
   );
 });
 
-test("shows tokens for Eve, which reports no price", () => {
-  expect(formatAnswerDetails({ model: "anthropic/claude-sonnet-5.5", tokens: 3210 })).toBe("Claude Sonnet 5.5 · 3,210 tokens");
+test("shows only tokens for Eve", () => {
+  expect(formatAnswerDetails({ model: null, tokens: 3210 })).toBe("3,210 tokens");
 });
 
 test("leaves out what isn't known, and shows an unnamed model by its ID", () => {
