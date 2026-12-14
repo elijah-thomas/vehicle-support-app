@@ -90,5 +90,6 @@ function toViewMessage(message: VehicleAgentMessage): ChatViewMessage {
     tools: message.parts.flatMap((part) =>
       part.type.startsWith("tool-") ? [{ type: part.type, state: "state" in part ? part.state : undefined }] : [],
     ),
+    details: message.metadata,
   };
 }

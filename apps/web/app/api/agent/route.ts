@@ -1,4 +1,5 @@
 import { createAgentUIStream, createUIMessageStream, createUIMessageStreamResponse } from "ai";
+import { answerMetadata } from "@/lib/ai/answer-metadata";
 import { earlierAnswers, parseAgentRequest } from "@/lib/ai/agent-request";
 import { cachedLoaders, createVehicleAgent, type VehicleAgentMessage } from "@/lib/ai/vehicle-agent";
 import { logUsage } from "@/lib/ai/usage";
@@ -9,6 +10,7 @@ import { loadVehicleRecord } from "@/lib/ai/load-vehicle-record";
 // costs no compute and no tokens. Trade-off: per-IP, so spend alerts are the backstop.
 // See docs/decisions.md#rate-limits
 export async function POST(request: Request) {
+  const startedAt = Date.now();
   const parsed = parseAgentRequest(await request.json().catch(() => null));
   if (!parsed.ok) return errorResponse(parsed.code, parsed.status);
 
@@ -26,7 +28,7 @@ export async function POST(request: Request) {
         // tell reading the record from the model working on the answer. Transient: not saved in
         // the message, so it never returns in the history.
         writer.write({ type: "data-status", data: "answering", transient: true });
-        writer.merge(await createAgentUIStream({ agent, uiMessages: parsed.messages }));
+        writer.merge(await createAgentUIStream({ agent, uiMessages: parsed.messages, messageMetadata: answerMetadata(startedAt) }));
       },
       // Failures after streaming starts reach the client as this text, so it parses like a 500.
       onError: (error) => {

@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { Activity, lazy, Suspense, useState, useSyncExternalStore } from "react";
 import { AgentChat } from "@/components/assistant/agent-chat";
 import { AgentChatPlaceholder } from "@/components/assistant/agent-chat-view";
+import { EngineHelp } from "@/components/assistant/engine-help";
 import { loadAssistantEngine, storeAssistantEngine, type AssistantEngine } from "@/lib/assistant/assistant-engine";
 import type { Suggestion } from "@/lib/assistant/assistant-suggestions";
 
@@ -43,9 +44,12 @@ function AskTabPanel({ hydrated, vin, suggestions }: Props & { hydrated: boolean
   return (
     <>
       <div className="flex items-center justify-between gap-2 border-b px-4 py-1.5">
-        <span id="assistant-engine" className="text-xs text-muted-foreground">
-          Engine
-        </span>
+        <div className="flex items-center gap-1">
+          <span id="assistant-engine" className="text-xs text-muted-foreground">
+            Engine
+          </span>
+          <EngineHelp />
+        </div>
         <div role="radiogroup" aria-labelledby="assistant-engine" className="flex rounded-md bg-muted p-0.5">
           {(Object.keys(labels) as AssistantEngine[]).map((option) => (
             <button
