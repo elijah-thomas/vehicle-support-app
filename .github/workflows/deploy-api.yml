@@ -18,11 +18,6 @@ on:
       - pnpm-lock.yaml
       - .github/workflows/deploy-api.yml
   workflow_dispatch:
-    inputs:
-      reseed:
-        description: "Reset staging to the synthetic seed data (ignored on production)"
-        type: boolean
-        default: false
 
 concurrency:
   group: deploy-api-${{ github.ref_name }}
@@ -83,17 +78,6 @@ jobs:
         run: |
           export DATABASE_URL="postgresql://${DB_USER//@/%40}@127.0.0.1:5432/${DB_NAME}?sslmode=disable"
           pnpm exec prisma migrate deploy
-
-      - name: Reseed staging
-        if: inputs.reseed && github.ref_name == 'develop'
-        working-directory: services/vehicle-api
-        env:
-          DB_USER: ${{ vars.DB_MIGRATOR_USER }}
-          DB_NAME: ${{ vars.DB_NAME }}
-        run: |
-          export DATABASE_URL="postgresql://${DB_USER//@/%40}@127.0.0.1:5432/${DB_NAME}?sslmode=disable"
-          pnpm exec prisma generate
-          pnpm db:seed
 
       # Only the image changes here; Terraform owns everything else about the service.
       - name: Deploy new revision

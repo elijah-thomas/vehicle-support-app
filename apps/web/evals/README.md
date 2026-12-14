@@ -4,7 +4,7 @@ Checks that the agent and call summaries stay grounded, on each model alone. See
 `docs/decisions.md#tests-and-evals` (D21).
 
 ```bash
-gh workflow run deploy-api.yml --ref develop -f reseed=true   # reset staging to the seed data
+gh workflow run reseed.yml --ref develop   # reset staging to the seed data
 vercel env pull apps/web/.env.local --environment=development  # staging API + OIDC token (~12h)
 pnpm eval                                                      # EVAL_RUNS=1 for a quick pass
 ```
