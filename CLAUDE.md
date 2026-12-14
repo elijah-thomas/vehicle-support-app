@@ -174,6 +174,7 @@ services/vehicle-api/     Express API → Cloud Run (GitHub Actions). Owns the P
 infra/                    Terraform for GCP (D25). Never change GCP by hand; edit here and
                           `terraform plan` first. sql/ holds Postgres GRANTs Terraform can't manage.
 .github/workflows/        deploy-api.yml: develop → staging, master → production (D26).
+                          reseed.yml: resets the sample data; production daily (D6).
 docs/                     decisions.md, architecture, rollout plan, submission write-up.
 ```
 

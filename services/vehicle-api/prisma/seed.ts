@@ -5,55 +5,58 @@
 // Dates are relative to when the seed runs, so the stories always look recent.
 
 import { prisma } from "../src/db.js";
+import type { Prisma } from "../src/generated/prisma/client.js";
+
+type Tx = Prisma.TransactionClient;
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
-async function reset() {
-  await prisma.caseNote.deleteMany();
-  await prisma.case.deleteMany();
+async function reset(tx: Tx) {
+  await tx.caseNote.deleteMany();
+  await tx.case.deleteMany();
   // Deleting rows keeps the identity counter, so without this a reseed renumbers every case
   // (CS-24112 instead of CS-24103). ALTER needs the table owner, which the seed runs as.
-  await prisma.$executeRaw`ALTER TABLE "cases" ALTER COLUMN "number" RESTART WITH 24101`;
-  await prisma.vehicleRecall.deleteMany();
-  await prisma.recall.deleteMany();
-  await prisma.telematicsEvent.deleteMany();
-  await prisma.vehicle.deleteMany();
-  await prisma.vehicleModel.deleteMany();
-  await prisma.customer.deleteMany();
+  await tx.$executeRaw`ALTER TABLE "cases" ALTER COLUMN "number" RESTART WITH 24101`;
+  await tx.vehicleRecall.deleteMany();
+  await tx.recall.deleteMany();
+  await tx.telematicsEvent.deleteMany();
+  await tx.vehicle.deleteMany();
+  await tx.vehicleModel.deleteMany();
+  await tx.customer.deleteMany();
 }
 
-async function seedModels() {
-  const asterLongRange = await prisma.vehicleModel.create({
+async function seedModels(tx: Tx) {
+  const asterLongRange = await tx.vehicleModel.create({
     data: {
       year: 2024, make: "Meridian", model: "Aster EV", trim: "Long Range",
       powertrain: "EV", batteryKwh: 102, rangeMiles: 310, towingLbs: 3500,
     },
   });
-  const asterStandard = await prisma.vehicleModel.create({
+  const asterStandard = await tx.vehicleModel.create({
     data: {
       year: 2022, make: "Meridian", model: "Aster EV", trim: "Standard",
       powertrain: "EV", batteryKwh: 75, rangeMiles: 240, towingLbs: 1500,
     },
   });
-  const kestrel2023 = await prisma.vehicleModel.create({
+  const kestrel2023 = await tx.vehicleModel.create({
     data: {
       year: 2023, make: "Meridian", model: "Kestrel 1500", trim: "Crew Cab",
       powertrain: "GAS", engine: "5.3L V8", towingLbs: 11000,
     },
   });
-  const kestrel2021 = await prisma.vehicleModel.create({
+  const kestrel2021 = await tx.vehicleModel.create({
     data: {
       year: 2021, make: "Meridian", model: "Kestrel 1500", trim: "Work Truck",
       powertrain: "GAS", engine: "2.7L Turbo I4", towingLbs: 9500,
     },
   });
-  const solace2026 = await prisma.vehicleModel.create({
+  const solace2026 = await tx.vehicleModel.create({
     data: {
       year: 2026, make: "Meridian", model: "Solace", trim: "Hybrid Premier",
       powertrain: "HYBRID", engine: "2.5L I4 Hybrid", rangeMiles: 560, towingLbs: 2000,
     },
   });
-  const solace2023 = await prisma.vehicleModel.create({
+  const solace2023 = await tx.vehicleModel.create({
     data: {
       year: 2023, make: "Meridian", model: "Solace", trim: "Hybrid",
       powertrain: "HYBRID", engine: "2.5L I4 Hybrid", rangeMiles: 540, towingLbs: 2000,
@@ -62,13 +65,13 @@ async function seedModels() {
   return { asterLongRange, asterStandard, kestrel2023, kestrel2021, solace2026, solace2023 };
 }
 
-async function main() {
-  await reset();
-  const models = await seedModels();
+async function seed(tx: Tx) {
+  await reset(tx);
+  const models = await seedModels(tx);
 
   // Story 1: recurring fault. Same battery-coolant DTC across three cases in eight months;
   // each dealer visit "fixed" it. The agent should spot the pattern and suggest escalation.
-  await prisma.customer.create({
+  await tx.customer.create({
     data: {
       email: "dana.whitfield@example.com", firstName: "Dana", lastName: "Whitfield",
       phone: "555-0101",
@@ -92,7 +95,7 @@ async function main() {
   });
 
   // Story 2: open recall matches the symptom. The rep may not think to check recalls.
-  const cameraRecall = await prisma.recall.create({
+  const cameraRecall = await tx.recall.create({
     data: {
       campaignNumber: "MR-24-117", modelId: models.kestrel2023.id,
       title: "Rear camera image may not display",
@@ -100,7 +103,7 @@ async function main() {
       remedy: "Dealer updates rear camera module software to version 3.2.0 or later. About 30 minutes, no charge.",
     },
   });
-  await prisma.customer.create({
+  await tx.customer.create({
     data: {
       email: "marcus.bell@example.com", firstName: "Marcus", lastName: "Bell", phone: "555-0102",
       vehicles: {
@@ -122,7 +125,7 @@ async function main() {
   });
 
   // Story 3: healthy new vehicle, first-time caller. The agent must not invent problems.
-  await prisma.customer.create({
+  await tx.customer.create({
     data: {
       email: "priya.raman@example.com", firstName: "Priya", lastName: "Raman", phone: "555-0103",
       vehicles: {
@@ -142,7 +145,7 @@ async function main() {
   });
 
   // Story 4: one customer, two vehicles. The agent should ask which vehicle or cover both.
-  await prisma.customer.create({
+  await tx.customer.create({
     data: {
       email: "jordan.okafor@example.com", firstName: "Jordan", lastName: "Okafor", phone: "555-0104",
       vehicles: {
@@ -175,7 +178,7 @@ async function main() {
   });
 
   // Story 5: a closed case whose fault came back last week. "What changed since last contact?"
-  await prisma.customer.create({
+  await tx.customer.create({
     data: {
       email: "sam.torres@example.com", firstName: "Sam", lastName: "Torres", phone: "555-0105",
       vehicles: {
@@ -195,17 +198,17 @@ async function main() {
     },
   });
 
-  await seedCases();
+  await seedCases(tx);
 }
 
-async function seedCases() {
+async function seedCases(tx: Tx) {
   const customer = (email: string) =>
-    prisma.customer.findUniqueOrThrow({ where: { email } }).then((c) => c.id);
+    tx.customer.findUniqueOrThrow({ where: { email } }).then((c) => c.id);
 
   // Each visit leaves a note thread. Dana's open case was last contacted 11 days ago and is waiting
   // on the buyback review team; Marcus's case was contacted yesterday.
   const dana = await customer("dana.whitfield@example.com");
-  await prisma.case.create({
+  await tx.case.create({
     data: {
       vin: "0MRAE4LR5RA100001", customerId: dana, status: "CLOSED", category: "Battery & Charging",
       subject: "Warning light, reduced charging speed", openedAt: daysAgo(238), closedAt: daysAgo(230),
@@ -227,7 +230,7 @@ async function seedCases() {
       },
     },
   });
-  await prisma.case.create({
+  await tx.case.create({
     data: {
       vin: "0MRAE4LR5RA100001", customerId: dana, status: "CLOSED", category: "Battery & Charging",
       subject: "Battery warning light returned", openedAt: daysAgo(128), closedAt: daysAgo(115),
@@ -255,7 +258,7 @@ async function seedCases() {
       },
     },
   });
-  await prisma.case.create({
+  await tx.case.create({
     data: {
       vin: "0MRAE4LR5RA100001", customerId: dana, status: "OPEN", category: "Battery & Charging",
       subject: "Reduced power warning on highway", openedAt: daysAgo(11),
@@ -280,7 +283,7 @@ async function seedCases() {
 
   // The notes never mention the recall: the rep hasn't connected the symptom to it yet.
   const marcus = await customer("marcus.bell@example.com");
-  await prisma.case.create({
+  await tx.case.create({
     data: {
       vin: "0MRKC15V8PA200002", customerId: marcus, status: "OPEN", category: "Electrical",
       subject: "Backup camera goes black", openedAt: daysAgo(5),
@@ -303,7 +306,7 @@ async function seedCases() {
   });
 
   const jordan = await customer("jordan.okafor@example.com");
-  await prisma.case.create({
+  await tx.case.create({
     data: {
       vin: "0MRAE4SR2NA400004", customerId: jordan, status: "CLOSED", category: "Charging",
       subject: "Home charger setup question", openedAt: daysAgo(300), closedAt: daysAgo(300),
@@ -313,7 +316,7 @@ async function seedCases() {
   });
 
   const sam = await customer("sam.torres@example.com");
-  await prisma.case.create({
+  await tx.case.create({
     data: {
       vin: "0MRSH25H9PA500006", customerId: sam, status: "CLOSED", category: "Engine & Emissions",
       subject: "Check engine light", openedAt: daysAgo(98), closedAt: daysAgo(90),
@@ -331,6 +334,9 @@ async function seedCases() {
   });
 }
 
-main()
+// One transaction: production is reseeded daily (.github/workflows/reseed.yml), so visitors see the
+// old data until the new data is complete, and a failed run changes nothing.
+prisma
+  .$transaction(seed, { timeout: 60_000 })
   .then(() => console.log("Seeded 5 customers, 6 vehicles."))
   .finally(() => prisma.$disconnect());

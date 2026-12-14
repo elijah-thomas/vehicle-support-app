@@ -54,24 +54,41 @@ appeared three times, two dealer visits haven't fixed it, and Dana wants a buyba
    the draft note. Save it to the open case. It appears in Case history, and the assistant reads
    it on the next call.
 
+The sample data resets every day, so anything you save is cleared by the next morning.
+
+## Two versions of the assistant
+
+The **AI SDK | Eve** switch in the Ask tab runs the same assistant two ways. Both use the same
+prompt, vehicle record, tool, models and evals, so you can compare the two directly.
+
+- **AI SDK** is the default. Each answer finishes within one request, which is what
+  [Vercel recommends](https://vercel.com/kb/guide/eve-vs-ai-sdk-agents-vs-workflowagent) for a
+  single AI feature in an existing app. The conversation is kept in the browser tab.
+- **Eve**, Vercel's agent framework, keeps the conversation on the server. It suits longer work,
+  such as actions that wait for approval, which is where this assistant could go next.
+
+To see the difference, switch to Eve, ask a question and reload: Eve replays the conversation from
+the server. [D28](docs/decisions.md#eve-assistant) has the reasoning and the trade-offs.
+
 ## How it's built
 
 Next.js 16 (App Router, AI SDK) runs on Vercel and calls Meridian's existing API on Cloud Run,
 which reads Postgres on Cloud SQL. The prototype uses these Vercel features: Cache Components,
-Runtime Cache, Fluid compute, AI Gateway (Claude on Anthropic, with Gemini on Vertex AI as fallback), OIDC
-federation to Google Cloud, preview deployments and Instant Rollback. Page 4 of the
-[proposal](docs/vehicle-support-proposal.pdf) explains each choice. Evals check the assistant on
-both models before each release.
+Runtime Cache, Fluid compute, AI Gateway (Claude on Anthropic, with Gemini on Vertex AI as
+fallback), Eve, OIDC federation to Google Cloud, Firewall rate limits, preview deployments and
+Instant Rollback. Page 4 of the [proposal](docs/vehicle-support-proposal.pdf) explains the main
+choices. Evals check the assistant on each model alone, and the Eve version too.
 
 ```
 apps/web/              Next.js app on Vercel
+  agent/               The Eve version of the assistant
   components/          UI, one folder per feature
   lib/customer/        The only code that talks to Meridian's systems
   lib/ai/              Model calls for the assistant and call summary
   lib/assistant/       The assistant panel's own logic
   evals/               Checks that AI answers stay grounded, on each model
 services/vehicle-api/  Express API on Cloud Run, Postgres on Cloud SQL (Prisma)
-infra/                 Terraform for Google Cloud and Vercel
+infra/                 Terraform for Google Cloud, and Vercel Firewall rules
 docs/                  Proposal and decision log
 ```
 

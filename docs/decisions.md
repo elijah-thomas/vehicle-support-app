@@ -86,11 +86,17 @@ changed and when. Code marks where a decision lands with a `Decision (Dnn)` comm
   CRITICAL safety event and an unanswered buyback request), Marcus Bell (a symptom matching an
   open recall his notes never mention), Priya Raman (a healthy vehicle), Jordan Okafor (two
   vehicles) and Sam Torres (a fault that returned after its case closed, and a transcript hiding a
-  buyback request). Case notes exist only where a story needs them.
+  buyback request). Case notes exist only where a story needs them. A GitHub Actions job reloads
+  the seed in production every day, in one transaction, so a failed run changes nothing.
 - **Why:** Specs belong to the vehicle model, so they cache well. The VIN is what advisors already
   use. Recalls let the assistant connect a symptom to an open recall, its most useful link. The
   assistant reads the seeded notes, so they follow the same rules its answers must: first names
-  only, no promises, no instructions to the assistant.
+  only, no promises, no instructions to the assistant. Seed dates count back from the day it runs,
+  and a fault counts as current for 30 days ([D11](#faults)), so the stories need fresh dates.
+- **Instead of:** A daily Vercel Cron job, which would need an API route that wipes the database
+  ([D2](#api-boundary)) and a database login that can change the schema ([D5](#db-access)).
+- **Trade-off:** Cases and notes saved in production are cleared each day.
+- **Changed:** Dec 14, 2026. The seed ran only by hand, and its faults had aged past 30 days.
 
 <a id="caching"></a>
 ### D7. Data is cached by how often it changes
