@@ -59,8 +59,8 @@ export async function saveNoteAction(input: z.input<typeof saveSchema>): Promise
     updateTag(cacheTags.cases(vin));
     return { ok: true, ...saved };
   } catch (error) {
-    // Already saved elsewhere: refresh Case history so the rep can find it there.
-    if (error instanceof VehicleApiError && error.status === 409) updateTag(cacheTags.cases(vin));
+    // Already saved elsewhere (409), or the case is gone (404): refresh Case history to show what's there.
+    if (error instanceof VehicleApiError && (error.status === 409 || error.status === 404)) updateTag(cacheTags.cases(vin));
     return { ok: false, error: saveError(error) };
   }
 }

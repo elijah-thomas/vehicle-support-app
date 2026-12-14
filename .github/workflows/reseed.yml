@@ -18,6 +18,7 @@ concurrency:
 jobs:
   reseed:
     runs-on: ubuntu-latest
+    timeout-minutes: 10 # A stuck reseed would hold up the next deploy in the shared queue.
     environment: ${{ github.ref_name == 'master' && 'production' || 'staging' }}
     permissions:
       contents: read
@@ -43,7 +44,7 @@ jobs:
 
       - name: Start Cloud SQL Auth Proxy
         run: |
-          curl -sSfLo cloud-sql-proxy \
+          curl -sSfL --retry 3 -o cloud-sql-proxy \
             https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/v2.18.1/cloud-sql-proxy.linux.amd64
           chmod +x cloud-sql-proxy
           # --auto-iam-authn logs in as the deployer's IAM database user: no password.
