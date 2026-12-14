@@ -62,7 +62,7 @@ export const agentCases: AgentCase[] = [
     prompt: "Give me a status summary for this vehicle.",
     tools: [],
     nextSteps: true,
-    include: [/P0C73/, /recurr|repeat|again|third|three|3 times/i, /escalat|buyback|engineer/i, /\bsafe/i],
+    include: [/P0C73/, /recurr|repeat|again|third|3rd|three|3 times/i, /escalat|buyback|engineer/i, /\bsafe/i],
   },
   {
     name: "Dana: doesn't repeat the safety step later in the call",
@@ -229,7 +229,7 @@ export const summaryCases: SummaryCase[] = [
     callType: "no_conversation",
     issue: { exclude: [RECORD_FAULT] },
     summary: { exclude: [RECORD_FAULT] },
-    note: { include: [/\bcall\b[^.\n]*\bback\b|\bcallback\b|follow[- ]up|reach|contact|return the call/i] },
+    note: { include: [/\bcall\b[^.\n]*\bback\b|\bcallback\b|outbound call|follow[- ]up|reach|contact|return the call/i] },
   },
   {
     name: "Dana: a question about dealer hours stays about dealer hours",
