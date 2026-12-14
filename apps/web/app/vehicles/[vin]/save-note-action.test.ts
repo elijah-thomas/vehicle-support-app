@@ -64,7 +64,6 @@ describe("tells the rep what to fix, without calling the case system", () => {
 
 describe("explains case-system failures", () => {
   test.each([
-    [new VehicleApiError(404, "not_found", "x"), "That case isn't on this vehicle"],
     [new VehicleApiError(400, "invalid_request", "Too long"), "didn't accept the note: Too long"],
     [new VehicleApiError(429, "rate_limited", "x"), "busy"],
     [new VehicleApiError(503, "unavailable", "x"), "didn't respond"],
@@ -81,6 +80,12 @@ describe("explains case-system failures", () => {
 test("a draft already saved to another case says so and refreshes Case history (D14)", async () => {
   addCaseNote.mockRejectedValue(new VehicleApiError(409, "conflict", "already saved"));
   expect(await saveNoteAction(note)).toEqual({ ok: false, error: expect.stringContaining("already saved to another case") });
+  expect(updateTag).toHaveBeenCalledWith(`cases:${VIN}`);
+});
+
+test("a case that no longer exists says so and refreshes Case history, so the next pick works", async () => {
+  addCaseNote.mockRejectedValue(new VehicleApiError(404, "not_found", "x"));
+  expect(await saveNoteAction(note)).toEqual({ ok: false, error: expect.stringContaining("That case isn't on this vehicle") });
   expect(updateTag).toHaveBeenCalledWith(`cases:${VIN}`);
 });
 

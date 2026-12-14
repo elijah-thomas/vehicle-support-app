@@ -87,7 +87,8 @@ changed and when. Code marks where a decision lands with a `Decision (Dnn)` comm
   open recall his notes never mention), Priya Raman (a healthy vehicle), Jordan Okafor (two
   vehicles) and Sam Torres (a fault that returned after its case closed, and a transcript hiding a
   buyback request). Case notes exist only where a story needs them. A GitHub Actions job reloads
-  the seed in production every day, in one transaction, so a failed run changes nothing.
+  the seed in production every day, in one transaction, so a failed run changes nothing. Seeded
+  cases and notes keep the same IDs, so a page opened before a reseed can still save after it.
 - **Why:** Specs belong to the vehicle model, so they cache well. The VIN is what advisors already
   use. Recalls let the assistant connect a symptom to an open recall, its most useful link. The
   assistant reads the seeded notes, so they follow the same rules its answers must: first names

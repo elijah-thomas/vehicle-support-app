@@ -55,8 +55,8 @@ async function write(vin: string, call: () => Promise<unknown>, conflict: string
   try {
     await call();
   } catch (error) {
-    // Changed elsewhere since the page loaded (a 409): refresh so the page shows the current state.
-    if (error instanceof VehicleApiError && error.status === 409) updateTag(cacheTags.cases(vin));
+    // Changed (409) or gone (404) since the page loaded: refresh so the page shows the current state.
+    if (error instanceof VehicleApiError && (error.status === 409 || error.status === 404)) updateTag(cacheTags.cases(vin));
     return { ok: false, error: caseSystemError(error, conflict) };
   }
   updateTag(cacheTags.cases(vin));
