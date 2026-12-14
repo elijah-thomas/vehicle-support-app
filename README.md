@@ -1,5 +1,7 @@
 # Vehicle Support
 
+[![Dana Whitfield's vehicle page: a critical battery fault, its case history, and the assistant's answer](docs/images/vehicle-page.png)](https://vehicle-support-app.vercel.app/vehicles/0MRAE4LR5RA100001)
+
 Meridian Motors built its Vehicle Support app for the service advisors who support customers'
 vehicles across North America, Europe and the Middle East. When a customer calls about an issue,
 the advisor uses the app to diagnose the problem, recommend solutions and manage the support case.
