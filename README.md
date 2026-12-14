@@ -60,8 +60,9 @@ The sample data resets every day, so anything you save is cleared by the next mo
 
 ## Two versions of the assistant
 
-The **AI SDK | Eve** switch in the Ask tab runs the same assistant two ways. Both use the same
-prompt, vehicle record, tool, models and evals, so you can compare the two directly.
+The **AI SDK | Eve** switch in the Ask tab runs the same assistant two ways. Both run on the
+server, with the same prompt, vehicle record, tool, models and evals. What differs is where the
+conversation is kept.
 
 - **AI SDK** is the default. Each answer finishes within one request, which is what
   [Vercel recommends](https://vercel.com/kb/guide/eve-vs-ai-sdk-agents-vs-workflowagent) for a
