@@ -87,7 +87,8 @@ changed and when. Code marks where a decision lands with a `Decision (Dnn)` comm
   open recall his notes never mention), Priya Raman (a healthy vehicle), Jordan Okafor (two
   vehicles) and Sam Torres (a fault that returned after its case closed, and a transcript hiding a
   buyback request). Case notes exist only where a story needs them. A GitHub Actions job reloads
-  the seed in production every day, in one transaction, so a failed run changes nothing.
+  the seed in production every day, in one transaction, so a failed run changes nothing. Seeded
+  cases and notes keep the same IDs, so a page opened before a reseed can still save after it.
 - **Why:** Specs belong to the vehicle model, so they cache well. The VIN is what advisors already
   use. Recalls let the assistant connect a symptom to an open recall, its most useful link. The
   assistant reads the seeded notes, so they follow the same rules its answers must: first names
@@ -172,6 +173,22 @@ changed and when. Code marks where a decision lands with a `Decision (Dnn)` comm
 - **Trade-off:** On the overview, matching uses only the 20 newest events, so an old case may show
   no fault code; the case page reads its own date range.
 - **Later:** A "cleared" flag, a units field and a real case-to-fault link in Meridian's API.
+
+<a id="visible-stack"></a>
+### D29. The app shows reviewers what it runs on
+
+- **Decision:** The top bar links to the repository, the proposal and this log, and opens an
+  "Under the hood" panel saying what each part of the app runs on, the same on every page. Each
+  assistant answer shows the model that wrote it, the wait for its first word and its list price
+  ([D22](#cost-per-answer)). The Eve version shows tokens instead, and a button beside the switch
+  explains why there are two ([D28](#eve-assistant)).
+- **Why:** Some reviewers open only the live app. The answer line uses real values from AI
+  Gateway, so it also shows when Gemini has taken over from Claude.
+- **Instead of:** Links alone, which leave the Vercel features out of sight. A different panel per
+  page, which would hide most of the stack from someone who opens only the lookup.
+- **Trade-off:** Advisors don't need any of it. The panel is fixed text, so it has to be updated
+  when caching or access changes.
+- **Later:** Removed before the pilot; the same figures stay in the logs and AI Gateway.
 
 ## Cases and notes
 
@@ -367,6 +384,8 @@ changed and when. Code marks where a decision lands with a `Decision (Dnn)` comm
 - **Why:** No price table to keep current. At list price, a Claude answer costs about half a
   cent, or about 1.2 cents deep in a conversation; Gemini costs less than half as much.
 - **Trade-off:** It's the list price; Meridian's real bill is its negotiated rate.
+- **Changed:** Dec 14, 2026. The cost was only in the logs; it now also shows under each answer
+  ([D29](#visible-stack)).
 
 <a id="eve-assistant"></a>
 ### D28. An Eve version of the assistant, behind a switch in the panel

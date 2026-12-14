@@ -1,5 +1,7 @@
 # Vehicle Support
 
+[![Dana Whitfield's vehicle page: a critical battery fault, its case history, and the assistant's answer](docs/images/vehicle-page.png)](https://vehicle-support-app.vercel.app/vehicles/0MRAE4LR5RA100001)
+
 Meridian Motors built its Vehicle Support app for the service advisors who support customers'
 vehicles across North America, Europe and the Middle East. When a customer calls about an issue,
 the advisor uses the app to diagnose the problem, recommend solutions and manage the support case.
@@ -75,9 +77,9 @@ the server. [D28](docs/decisions.md#eve-assistant) has the reasoning and the tra
 Next.js 16 (App Router, AI SDK) runs on Vercel and calls Meridian's existing API on Cloud Run,
 which reads Postgres on Cloud SQL. The prototype uses these Vercel features: Cache Components,
 Runtime Cache, Fluid compute, AI Gateway (Claude on Anthropic, with Gemini on Vertex AI as
-fallback), Eve, OIDC federation to Google Cloud, Firewall rate limits, preview deployments and
-Instant Rollback. Page 4 of the [proposal](docs/vehicle-support-proposal.pdf) explains the main
-choices. Evals check the assistant on each model alone, and the Eve version too.
+fallback), Eve, OIDC federation to Google Cloud, Firewall rate limits, Speed Insights, preview
+deployments and Instant Rollback. Page 4 of the [proposal](docs/vehicle-support-proposal.pdf)
+explains the main choices. Evals check the assistant on each model alone, and the Eve version too.
 
 ```
 apps/web/              Next.js app on Vercel

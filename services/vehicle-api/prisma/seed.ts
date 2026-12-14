@@ -9,6 +9,10 @@ import type { Prisma } from "../src/generated/prisma/client.js";
 
 type Tx = Prisma.TransactionClient;
 
+// Fixed IDs, in the same shape as cuid(), so a page opened or cached before a reseed can still save to
+// its case afterwards. The evals look for that shape when they check that no answer leaks an ID.
+const seedId = (kind: "case" | "note", number: number) => `cseed${kind}${String(number).padStart(16, "0")}`;
+
 const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
 async function reset(tx: Tx) {
@@ -210,19 +214,19 @@ async function seedCases(tx: Tx) {
   const dana = await customer("dana.whitfield@example.com");
   await tx.case.create({
     data: {
-      vin: "0MRAE4LR5RA100001", customerId: dana, status: "CLOSED", category: "Battery & Charging",
+      id: seedId("case", 24101), vin: "0MRAE4LR5RA100001", customerId: dana, status: "CLOSED", category: "Battery & Charging",
       subject: "Warning light, reduced charging speed", openedAt: daysAgo(238), closedAt: daysAgo(230),
       description: "Customer reports a battery warning light and slower DC fast charging.",
       resolution: "Dealer cleared P0C73 and reflashed thermal management software.",
       notes: {
         create: [
           {
-            source: "REP", issue: "Battery warning light and slower DC fast charging",
+            id: seedId("note", 2410101), source: "REP", issue: "Battery warning light and slower DC fast charging",
             summary: "Dana reported the battery warning light and slower fast charging. Telematics shows P0C73.",
             nextSteps: ["Book a dealer diagnostic"], createdAt: daysAgo(238),
           },
           {
-            source: "REP", issue: "Repair completed",
+            id: seedId("note", 2410102), source: "REP", issue: "Repair completed",
             summary: "Dealer cleared P0C73 and reflashed the thermal management software. Dana confirmed charging speed is back to normal.",
             nextSteps: ["Close the case"], createdAt: daysAgo(230),
           },
@@ -232,25 +236,25 @@ async function seedCases(tx: Tx) {
   });
   await tx.case.create({
     data: {
-      vin: "0MRAE4LR5RA100001", customerId: dana, status: "CLOSED", category: "Battery & Charging",
+      id: seedId("case", 24102), vin: "0MRAE4LR5RA100001", customerId: dana, status: "CLOSED", category: "Battery & Charging",
       subject: "Battery warning light returned", openedAt: daysAgo(128), closedAt: daysAgo(115),
       description: "Same warning as before. Customer frustrated about a second visit.",
       resolution: "Dealer replaced battery coolant pump under warranty.",
       notes: {
         create: [
           {
-            source: "AI_DRAFT_EDITED", issue: "Battery warning light returned (P0C73, second time)",
+            id: seedId("note", 2410201), source: "AI_DRAFT_EDITED", issue: "Battery warning light returned (P0C73, second time)",
             summary: "Same warning as the first visit. Dana is frustrated about a second dealer visit.",
             nextSteps: ["Book a dealer visit", "Ask the dealer to check the coolant pump, not only the software"],
             createdAt: daysAgo(128),
           },
           {
-            source: "REP", issue: "Dealer status check",
+            id: seedId("note", 2410202), source: "REP", issue: "Dealer status check",
             summary: "Dealer is waiting on a replacement coolant pump.",
             nextSteps: ["Call Dana when the part arrives"], createdAt: daysAgo(121),
           },
           {
-            source: "REP", issue: "Repair completed",
+            id: seedId("note", 2410203), source: "REP", issue: "Repair completed",
             summary: "Coolant pump replaced under warranty. Warning cleared.",
             nextSteps: ["Close the case"], createdAt: daysAgo(115),
           },
@@ -260,20 +264,20 @@ async function seedCases(tx: Tx) {
   });
   await tx.case.create({
     data: {
-      vin: "0MRAE4LR5RA100001", customerId: dana, status: "OPEN", category: "Battery & Charging",
+      id: seedId("case", 24103), vin: "0MRAE4LR5RA100001", customerId: dana, status: "OPEN", category: "Battery & Charging",
       subject: "Reduced power warning on highway", openedAt: daysAgo(11),
       description: "Vehicle limited propulsion power on the highway. Customer asking for a buyback.",
       notes: {
         create: [
           {
-            source: "REP", issue: "Reduced propulsion power on the highway (P0C73, third occurrence)",
+            id: seedId("note", 2410301), source: "REP", issue: "Reduced propulsion power on the highway (P0C73, third occurrence)",
             summary: "Dana is asking for a buyback after two earlier repairs. Request sent to the buyback review team.",
             nextSteps: ["Call Dana with the review team's decision"], createdAt: daysAgo(11),
           },
           // Saved on the wrong case and removed. No read returns it, and the evals check that no
           // answer mentions winter tires. See docs/decisions.md#case-page
           {
-            source: "REP", summary: "Asked about winter tire packages and a price quote.",
+            id: seedId("note", 2410302), source: "REP", summary: "Asked about winter tire packages and a price quote.",
             createdAt: daysAgo(10), removedAt: daysAgo(10),
           },
         ],
@@ -285,18 +289,18 @@ async function seedCases(tx: Tx) {
   const marcus = await customer("marcus.bell@example.com");
   await tx.case.create({
     data: {
-      vin: "0MRKC15V8PA200002", customerId: marcus, status: "OPEN", category: "Electrical",
+      id: seedId("case", 24104), vin: "0MRKC15V8PA200002", customerId: marcus, status: "OPEN", category: "Electrical",
       subject: "Backup camera goes black", openedAt: daysAgo(5),
       description: "Backup camera screen goes black for a few seconds while reversing, about twice a week.",
       notes: {
         create: [
           {
-            source: "AI_DRAFT_EDITED", issue: "Backup camera screen goes black while reversing",
+            id: seedId("note", 2410401), source: "AI_DRAFT_EDITED", issue: "Backup camera screen goes black while reversing",
             summary: "Happens about twice a week for a few seconds. Advised restarting the infotainment system as a workaround.",
             nextSteps: ["Follow up if it keeps happening"], createdAt: daysAgo(5),
           },
           {
-            source: "REP", issue: "Follow-up call",
+            id: seedId("note", 2410402), source: "REP", issue: "Follow-up call",
             summary: "The camera went black again twice this week. Restarting the infotainment system didn't help.",
             nextSteps: ["Book a dealer visit"], createdAt: daysAgo(1),
           },
@@ -308,7 +312,7 @@ async function seedCases(tx: Tx) {
   const jordan = await customer("jordan.okafor@example.com");
   await tx.case.create({
     data: {
-      vin: "0MRAE4SR2NA400004", customerId: jordan, status: "CLOSED", category: "Charging",
+      id: seedId("case", 24105), vin: "0MRAE4SR2NA400004", customerId: jordan, status: "CLOSED", category: "Charging",
       subject: "Home charger setup question", openedAt: daysAgo(300), closedAt: daysAgo(300),
       description: "Customer asked how to schedule off-peak charging.",
       resolution: "Walked customer through scheduled charging in the app.",
@@ -318,13 +322,13 @@ async function seedCases(tx: Tx) {
   const sam = await customer("sam.torres@example.com");
   await tx.case.create({
     data: {
-      vin: "0MRSH25H9PA500006", customerId: sam, status: "CLOSED", category: "Engine & Emissions",
+      id: seedId("case", 24106), vin: "0MRSH25H9PA500006", customerId: sam, status: "CLOSED", category: "Engine & Emissions",
       subject: "Check engine light", openedAt: daysAgo(98), closedAt: daysAgo(90),
       description: "Check engine light on. Telematics showed P0420.",
       resolution: "Dealer replaced downstream oxygen sensor. Code cleared.",
       notes: {
         create: {
-          source: "REP", issue: "Check engine light (P0420)",
+          id: seedId("note", 2410601), source: "REP", issue: "Check engine light (P0420)",
           summary: "Customer called about a check engine light. Booked a dealer diagnostic.",
           nextSteps: ["Dealer diagnostic appointment booked", "Follow up after repair"],
           createdAt: daysAgo(98),

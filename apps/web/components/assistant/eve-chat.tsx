@@ -4,6 +4,7 @@ import { activeTurn, runs, turns } from "eve/events";
 import { useEveAgent, type EveMessage } from "eve/react";
 import { useState, useSyncExternalStore } from "react";
 import { AgentChatPlaceholder, AgentChatView, type ChatViewMessage } from "@/components/assistant/agent-chat-view";
+import type { AnswerDetails } from "@/lib/assistant/answer-details";
 import type { AiErrorCode } from "@/lib/assistant/ai-request-error";
 import type { Suggestion } from "@/lib/assistant/assistant-suggestions";
 import { endEveSession, loadEveSession, storeEveSession } from "@/lib/assistant/eve-chat-session";
@@ -38,7 +39,10 @@ function EveChatPanel({ vin, suggestions }: { vin: string; suggestions: Promise<
     <AgentChatView
       vin={vin}
       suggestions={suggestions}
-      messages={withoutRetriedFailures(agent.messages).map(toViewMessage)}
+      messages={withoutRetriedFailures(agent.messages).map((message) => ({
+        ...toViewMessage(message),
+        details: detailsOf(agent.view, message),
+      }))}
       busy={agent.status !== "idle" || turn !== undefined}
       reading={turn !== undefined && !modelStarted}
       answering={modelStarted}
@@ -87,6 +91,18 @@ function withoutRetriedFailures(messages: readonly EveMessage[]): EveMessage[] {
 
 function textsOf(message: EveMessage): string[] {
   return message.parts.flatMap((part) => (part.type === "text" ? [part.text] : []));
+}
+
+// Tokens only: Eve doesn't report the list price (D22), and it names the model asked for, which is
+// wrong when AI Gateway falls back to Gemini (D15). Shown once the turn is complete.
+function detailsOf(view: ReturnType<typeof useEveAgent>["view"], message: EveMessage): AnswerDetails | undefined {
+  const { turnId, status } = message.metadata ?? {};
+  if (message.role !== "assistant" || !turnId || status !== "complete") return undefined;
+  const used = runs(view, { turnId }).filter((run) => run.usage);
+  return {
+    model: null,
+    tokens: used.reduce((sum, run) => sum + (run.usage?.inputTokens ?? 0) + (run.usage?.outputTokens ?? 0), 0),
+  };
 }
 
 // Eve's tool states, in the AI SDK names the tool chip already shows.

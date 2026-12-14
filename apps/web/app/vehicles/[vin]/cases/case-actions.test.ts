@@ -90,11 +90,11 @@ test("removes and restores a note, refreshing the case list each time", async ()
   expect(updateTag).toHaveBeenCalledTimes(2);
 });
 
-test("a failed removal reports the case system's error and leaves the cache alone", async () => {
+test("removing a note that no longer exists says so and refreshes the page", async () => {
   removeNote.mockRejectedValue(new VehicleApiError(404, "not_found", "no note"));
   const result = await removeNoteAction({ vin: VIN, caseId: "case-1", noteId: "note-1" });
   expect(result).toEqual({ ok: false, error: "This case isn't on this vehicle in the case system. Reload the page." });
-  expect(updateTag).not.toHaveBeenCalled();
+  expect(updateTag).toHaveBeenCalledWith(`cases:${VIN}`);
 });
 
 describe("openCaseAction", () => {

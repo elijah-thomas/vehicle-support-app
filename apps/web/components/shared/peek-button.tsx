@@ -12,7 +12,7 @@ export function PeekButton({
   className,
   children,
 }: {
-  label: string;
+  label: React.ReactNode;
   title: string;
   className?: string;
   children: React.ReactNode;

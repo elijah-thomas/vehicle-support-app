@@ -1,5 +1,6 @@
 import "server-only";
 import { isStepCount, ToolLoopAgent, tool, type InferAgentUIMessage, type StepResult, type ToolSet, type UIMessage } from "ai";
+import type { AnswerDetails } from "@/lib/assistant/answer-details";
 import { getCases, getTelematics, getVehicle } from "@/lib/customer/cached-reads";
 import { earlierNextStepsForModel, telematicsForModel, type VehicleRecord, vehicleRecordForModel } from "./model-context";
 import { defaultModel, gatewayOptionsFor, type ModelChoice } from "./models";
@@ -69,4 +70,5 @@ export function createVehicleAgent(
 type AgentTools = InferAgentUIMessage<ReturnType<typeof createVehicleAgent>> extends UIMessage<unknown, never, infer T> ? T : never;
 // status: sent by the route, never stored in the message, once the record is loaded and the model
 // is working, so the panel can show that before the first word arrives.
-export type VehicleAgentMessage = UIMessage<unknown, { status: "answering" }, AgentTools>;
+// The metadata is what ran the answer, kept with the thread and shown under it (D29).
+export type VehicleAgentMessage = UIMessage<AnswerDetails | undefined, { status: "answering" }, AgentTools>;

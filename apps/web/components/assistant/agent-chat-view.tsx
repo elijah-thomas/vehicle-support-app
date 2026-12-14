@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MAX_TEXT_LENGTH } from "@/lib/ai/agent-request";
+import { formatAnswerDetails, type AnswerDetails } from "@/lib/assistant/answer-details";
 import type { AiErrorCode } from "@/lib/assistant/ai-request-error";
 import type { Suggestion, SuggestionKind } from "@/lib/assistant/assistant-suggestions";
 
@@ -134,12 +135,18 @@ function FollowUps({
   );
 }
 
+function AnswerDetailsLine({ details }: { details: AnswerDetails }) {
+  const text = formatAnswerDetails(details);
+  return text && <p className="text-xs text-muted-foreground">{text}</p>;
+}
+
 // One message as the panel shows it, whichever engine wrote it (D28): tool steps, then text.
 export type ChatViewMessage = {
   id: string;
   role: "user" | "assistant";
   texts: string[];
   tools: { type: string; state?: string }[];
+  details?: AnswerDetails;
 };
 
 // vin and suggestions are null while the page's params resolve: the same empty state renders
@@ -344,6 +351,7 @@ export function AgentChatView({
                 </div>
               )}
               {vin && message.texts.map((text, i) => <AgentAnswer key={i} vin={vin} text={text} />)}
+              {message.details && <AnswerDetailsLine details={message.details} />}
               {message === last && waitingForWords && <TypingIndicator />}
               {message === messages.at(-1) && showFollowUps && suggestions && (
                 <Suspense fallback={null}>
