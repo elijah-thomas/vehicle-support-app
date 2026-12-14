@@ -16,7 +16,10 @@ export function EngineHelp() {
       </PopoverTrigger>
       <PopoverContent align="start" aria-label="Why two engines?" className="w-80 gap-2 p-3 text-[13px] leading-5">
         <p className="font-semibold">One assistant, run two ways</p>
-        <p>Both use the same prompt, vehicle record, tool and models.</p>
+        <p>
+          Both run on the server, with the same prompt, vehicle record, tool and models. What differs is where the chat
+          is kept.
+        </p>
         <p>
           <span className="font-medium">AI SDK</span> answers within one request and keeps the chat in this tab. It fits
           short questions like these, so it&apos;s the default.
