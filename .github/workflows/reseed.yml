@@ -1,0 +1,62 @@
+# Decision (D6): resets an environment to the synthetic seed. Production runs daily, because the
+# seed's dates are relative to the day it runs and a fault counts as current for 30 days (D11).
+# Why here, not Vercel Cron: Vercel has no path to the database (D2), and the API can't change the
+# schema (D5). Trade-off: notes visitors saved are cleared. See docs/decisions.md#data-model
+
+name: Reseed
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # Runs on the default branch, master, so this is production.
+  workflow_dispatch: # develop → staging, master → production
+
+# Shared with deploy-api.yml, so a reseed never overlaps a migration.
+concurrency:
+  group: deploy-api-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  reseed:
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'master' && 'production' || 'staging' }}
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Authenticate to GCP (Workload Identity Federation)
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install API dependencies
+        run: pnpm install --frozen-lockfile --filter vehicle-api
+
+      - name: Start Cloud SQL Auth Proxy
+        run: |
+          curl -sSfLo cloud-sql-proxy \
+            https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/v2.18.1/cloud-sql-proxy.linux.amd64
+          chmod +x cloud-sql-proxy
+          # --auto-iam-authn logs in as the deployer's IAM database user: no password.
+          ./cloud-sql-proxy --auto-iam-authn --port 5432 "${{ vars.INSTANCE_CONNECTION_NAME }}" &
+          for i in $(seq 1 30); do nc -z 127.0.0.1 5432 && exit 0; sleep 1; done
+          echo "Proxy did not start" && exit 1
+
+      - name: Reseed
+        working-directory: services/vehicle-api
+        env:
+          DB_USER: ${{ vars.DB_MIGRATOR_USER }}
+          DB_NAME: ${{ vars.DB_NAME }}
+        run: |
+          export DATABASE_URL="postgresql://${DB_USER//@/%40}@127.0.0.1:5432/${DB_NAME}?sslmode=disable"
+          pnpm exec prisma generate
+          pnpm db:seed
