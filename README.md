@@ -75,9 +75,9 @@ the server. [D28](docs/decisions.md#eve-assistant) has the reasoning and the tra
 Next.js 16 (App Router, AI SDK) runs on Vercel and calls Meridian's existing API on Cloud Run,
 which reads Postgres on Cloud SQL. The prototype uses these Vercel features: Cache Components,
 Runtime Cache, Fluid compute, AI Gateway (Claude on Anthropic, with Gemini on Vertex AI as
-fallback), Eve, OIDC federation to Google Cloud, Firewall rate limits, preview deployments and
-Instant Rollback. Page 4 of the [proposal](docs/vehicle-support-proposal.pdf) explains the main
-choices. Evals check the assistant on each model alone, and the Eve version too.
+fallback), Eve, OIDC federation to Google Cloud, Firewall rate limits, Speed Insights, preview
+deployments and Instant Rollback. Page 4 of the [proposal](docs/vehicle-support-proposal.pdf)
+explains the main choices. Evals check the assistant on each model alone, and the Eve version too.
 
 ```
 apps/web/              Next.js app on Vercel
