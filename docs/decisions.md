@@ -321,7 +321,8 @@ changed and when. Code marks where a decision lands with a `Decision (Dnn)` comm
   recommends an AI SDK agent like ours for a single AI feature in an existing app whose work
   finishes within one request
   ([guide](https://vercel.com/kb/guide/eve-vs-ai-sdk-agents-vs-workflowagent)).
-- **Trade-off:** A second tab or a crashed browser starts empty.
+- **Trade-off:** A second tab starts empty, and reopening a closed tab can bring the conversation
+  back.
 - **Later:** Server-side threads per advisor, once advisors sign in.
 - **Changed:** Nov 18, 2026. Eve was turned down outright. A test on a Preview showed it works,
   so an Eve version now runs behind a switch ([D28](#eve-assistant)); this one stays the default.
@@ -381,8 +382,9 @@ changed and when. Code marks where a decision lands with a `Decision (Dnn)` comm
 
 - **Decision:** Each response's list-price cost comes from AI Gateway and is logged per answer,
   tagged by feature.
-- **Why:** No price table to keep current. At list price, a Claude answer costs about half a
-  cent, or about 1.2 cents deep in a conversation; Gemini costs less than half as much.
+- **Why:** No price table to keep current. At list price, a Claude answer costs about 1.4 cents
+  the first time a vehicle's record is sent, and about half a cent while Anthropic still has it
+  cached. Gemini costs less than half as much.
 - **Trade-off:** It's the list price; Meridian's real bill is its negotiated rate.
 - **Changed:** Dec 14, 2026. The cost was only in the logs; it now also shows under each answer
   ([D29](#visible-stack)).
